@@ -1,0 +1,66 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "oximailing"
+dynamic = ["version"]
+description = "Official Python client for the OxiMailing API (emailing, transactional emails, contact lists, tracking)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Oxemis", email = "support@oxemis.com" }]
+keywords = ["oximailing", "oxemis", "email", "emailing", "newsletter", "transactional", "api", "sdk"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Communications :: Email",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+dependencies = ["httpx>=0.26,<1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "mypy>=1.8", "ruff>=0.5"]
+
+[project.urls]
+Homepage = "https://github.com/oxemis/oximailing-python"
+Documentation = "https://api.oximailing.com/doc/"
+Changelog = "https://github.com/oxemis/oximailing-python/blob/main/CHANGELOG.md"
+FAQ = "https://faq.oxemis.com/en/"
+
+[tool.hatch.version]
+path = "src/oximailing/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/oximailing"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["oximailing", "conftest"]
