@@ -8,6 +8,7 @@ from typing import Any, ClassVar
 from .._data import Data, to_int
 from .._transport import encode_json
 from ..errors import OxiMailingError
+from ..message import Recipient
 from ..objects import ContactDeleteResult, ContactImportResult, ContactList, ContactPage
 from ._base import Component, Emails, email_list
 
@@ -158,6 +159,40 @@ class ListsAPI(Component):
             "POST",
             f"/lists/{int(list_id)}/contacts",
             form={"contacts": encode_json(_normalize_contacts(contacts)), "mode": mode},
+        ).json()
+        return ContactImportResult._from_data(Data.of(json))
+
+    def set_tracking_consent(
+        self, list_id: int, consents: Mapping[str, bool], overwrite_recipient_choice: bool = False
+    ) -> ContactImportResult:
+        """Sets the consent to open tracking (GDPR / French CNIL) of contacts of a list. Their other fields
+        are not changed; an address which is not in the list yet is added to it.
+
+        When recipients made a different choice themselves (consent link of your emails, subscription form),
+        their choice is kept: see ``ContactImportResult.consent_kept``.
+
+        :param consents: consent by address: ``{"jane@example.com": True, "joe@example.com": False}``.
+        :param overwrite_recipient_choice: replace the choice made by the recipients themselves. Only if they
+            have since told you of a different choice.
+        :raises OxiMailingError: 404 when there is no list with this ID; ``REASON_INVALID_ARGUMENT`` when a
+            consent is not a boolean.
+        See https://api.oximailing.com/doc/#/contacts/post_lists__ListId__contacts
+        """
+        contacts: dict[str, dict[str, bool]] = {}
+        for email, consent in consents.items():
+            if not isinstance(consent, bool):
+                raise OxiMailingError.library(
+                    OxiMailingError.REASON_INVALID_ARGUMENT, "Each consent must be a boolean, by address."
+                )
+            contacts[email] = {Recipient.TRACKING_CONSENT_KEY: consent}
+        json = self._transport.request(
+            "POST",
+            f"/lists/{int(list_id)}/contacts",
+            form={
+                "contacts": encode_json(contacts),
+                "mode": self.MODE_UPDATE,
+                "overwriteRecipientChoice": "1" if overwrite_recipient_choice else None,
+            },
         ).json()
         return ContactImportResult._from_data(Data.of(json))
 

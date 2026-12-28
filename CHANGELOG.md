@@ -4,6 +4,14 @@ All notable changes to this library are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-28
+
+### Added
+
+- `lists_api.set_tracking_consent()`: sets the consent to open tracking of contacts of a list. The choice made by the
+  recipients themselves is kept, unless you ask to overwrite it.
+- `ContactImportResult.consent_kept`: number of contacts whose consent was not applied for this reason.
+
 ## [1.0.0] - 2026-11-29
 
 First release of the official Python client, with the same coverage as the PHP library

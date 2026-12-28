@@ -1,7 +1,7 @@
 # Official OxiMailing Python Client
 
 ![MIT License](https://img.shields.io/badge/license-MIT-007EC7.svg?style=flat-square)
-![Current Version](https://img.shields.io/badge/version-1.0.0-green.svg)
+![Current Version](https://img.shields.io/badge/version-1.1.0-green.svg)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 
 This repository contains the official Python client for the [OxiMailing API](https://api.oximailing.com/doc/).
@@ -381,7 +381,8 @@ are always recorded. Give the consent of each named recipient:
 recipient.tracking_consent = True  # or False; not set: tracked until September 30, 2026, declining after
 ```
 
-When sending to a [contact list](#sending-to-a-contact-list), the consent is read from each contact. By default,
+When sending to a [contact list](#sending-to-a-contact-list), the consent is read from each contact
+([how to set it](#tracking-consent-of-the-contacts)). By default,
 `#TRCKCONSENT#` points to the consent page of the tracking server, and OxiMailing remembers the choice of each
 recipient. To use your own page (OxiMailing then relies only on the consent you send):
 
@@ -484,6 +485,23 @@ client.lists_api.delete_contacts(contact_list.id, ["joe@example.com"])
 client.lists_api.rename_list(contact_list.id, "Newsletter 2027")
 client.lists_api.delete_list(contact_list.id)
 ```
+
+### Tracking consent of the contacts
+
+Set the consent to open tracking of contacts of a list, without changing their other fields (an address which is
+not in the list yet is added to it):
+
+```python
+result = client.lists_api.set_tracking_consent(
+    contact_list.id,
+    {"jane@example.com": True, "joe@example.com": False},
+)
+print(result.updated, "updated,", result.consent_kept, "choices kept")
+```
+
+When recipients made a different choice themselves (`#TRCKCONSENT#` link of your emails, subscription form),
+their choice is kept. Pass `overwrite_recipient_choice=True` to replace it,
+only if they have since told you of a different choice.
 
 ## Unsubscribe lists and bounce list
 

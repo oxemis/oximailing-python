@@ -29,7 +29,7 @@ def test_standard_basic_authentication_and_user_agent(api: MockApi, client: OxiM
 def test_version_is_in_the_changelog_and_the_package() -> None:
     root = Path(__file__).parent.parent
     assert f"## [{__version__}]" in (root / "CHANGELOG.md").read_text(encoding="utf-8")
-    assert oximailing.__version__ == "1.0.0"
+    assert oximailing.__version__ == "1.1.0"
 
 
 def test_options(api: MockApi) -> None:

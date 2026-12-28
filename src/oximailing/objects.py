@@ -698,7 +698,7 @@ class ContactPage:
 
 @dataclass(frozen=True, kw_only=True)
 class ContactImportResult(ApiObject):
-    """Result of ``lists_api.add_contacts()``."""
+    """Result of ``lists_api.add_contacts()`` and ``lists_api.set_tracking_consent()``."""
 
     added: int = 0
     """Contacts added."""
@@ -708,6 +708,9 @@ class ContactImportResult(ApiObject):
     """Contacts already in the list and ignored (mode ``"ignore"``)."""
     updated: int = 0
     """Contacts already in the list and updated (mode ``"update"``)."""
+    consent_kept: int = 0
+    """Contacts whose consent to open tracking was not applied, because the recipients made a different choice
+    themselves (also counted in ``updated`` or ``added``)."""
 
     @classmethod
     def _fields(cls, d: Data) -> dict[str, Any]:
@@ -716,6 +719,7 @@ class ContactImportResult(ApiObject):
             "invalid": d.integer("invalid"),
             "ignored": d.integer("ignored"),
             "updated": d.integer("updated"),
+            "consent_kept": d.integer("consentKept"),
         }
 
 

@@ -162,6 +162,27 @@ def test_add_contacts_in_the_body(api: MockApi, client: OxiMailingClient) -> Non
         client.lists_api.add_contacts(4, [{"CustomerName": "No address"}])
 
 
+def test_set_tracking_consent(api: MockApi, client: OxiMailingClient) -> None:
+    api.json({"added": 0, "invalid": 0, "ignored": 0, "updated": 2, "consentKept": 1})
+    result = client.lists_api.set_tracking_consent(4, {"jane@example.com": True, "joe@example.com": False})
+    assert route(api.last) == ("POST", "/lists/4/contacts")
+    assert api.last.url.query == b"", "Addresses must not be in the URL."
+    assert form(api.last) == {
+        "contacts": '{"jane@example.com":{"trackingConsent":true},"joe@example.com":{"trackingConsent":false}}',
+        "mode": "update",
+    }
+    assert result.updated == 2
+    assert result.consent_kept == 1
+
+    api.json({"updated": 1})
+    result = client.lists_api.set_tracking_consent(4, {"jane@example.com": True}, overwrite_recipient_choice=True)
+    assert form(api.last)["overwriteRecipientChoice"] == "1"
+    assert result.consent_kept == 0
+
+    with raises_reason(OxiMailingError.REASON_INVALID_ARGUMENT):
+        client.lists_api.set_tracking_consent(4, {"jane@example.com": "false"})  # type: ignore[dict-item]
+
+
 def test_delete_contacts(api: MockApi, client: OxiMailingClient) -> None:
     api.json({"deleted": 1, "not_found": 1})
     result = client.lists_api.delete_contacts(4, ["jane@example.com", "unknown@example.com"])
